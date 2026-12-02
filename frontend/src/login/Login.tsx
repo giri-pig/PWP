@@ -4,9 +4,10 @@ import './Login.css'
 
 interface LoginProps {
   onSignup: () => void
+  onLogin: () => void
 }
 
-function Login({ onSignup }: LoginProps) {
+function Login({ onSignup, onLogin }: LoginProps) {
   const [userId, setUserId] = useState('')
   const [password, setPassword] = useState('')
 
@@ -20,7 +21,7 @@ function Login({ onSignup }: LoginProps) {
     }
 
     // 추후 백엔드 API 연결
-    alert('로그인 기능은 추후 연결할 예정입니다.')
+    onLogin()
   }
 
   return (
