@@ -1,0 +1,110 @@
+import { useState } from 'react'
+import type { FormEvent } from 'react'
+import './Login.css'
+
+interface LoginProps {
+  onSignup: () => void
+}
+
+function Login({ onSignup }: LoginProps) {
+  const [userId, setUserId] = useState('')
+  const [password, setPassword] = useState('')
+
+  // 로그인 버튼
+  const handleLogin = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+
+    if (!userId.trim() || !password) {
+      alert('아이디와 비밀번호를 입력해 주세요.')
+      return
+    }
+
+    // 추후 백엔드 API 연결
+    alert('로그인 기능은 추후 연결할 예정입니다.')
+  }
+
+  return (
+    <main className="login-page">
+
+      {/* 배경 원형 장식 */}
+      <div className="login-circle-large" />
+      <div className="login-circle-small" />
+
+      {/* 로고 및 소개 문구 */}
+      <section className="login-brand">
+        <div className="login-logo">
+          <div className="login-logo-symbol">
+            <span className="logo-circle-first" />
+            <span className="logo-circle-second" />
+          </div>
+          <span className="login-logo-text">Meetly</span>
+        </div>
+
+        <p className="login-description">
+          친구들과의 약속, 한 번에 맞춰요
+        </p>
+      </section>
+
+      {/* 로그인 입력 영역 */}
+      <form className="login-form" onSubmit={handleLogin}>
+
+        <div className="login-field">
+          <label htmlFor="login-id">아이디</label>
+          <input
+            id="login-id"
+            type="text"
+            placeholder="아이디를 입력해 주세요"
+            value={userId}
+            autoComplete="username"
+            onChange={(e) => setUserId(e.target.value)}
+          />
+        </div>
+
+        <div className="login-field">
+          <label htmlFor="login-password">비밀번호</label>
+          <input
+            id="login-password"
+            type="password"
+            placeholder="비밀번호를 입력해 주세요"
+            value={password}
+            autoComplete="current-password"
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </div>
+
+        <button type="submit" className="login-submit">
+          로그인
+        </button>
+
+        <button
+          type="button"
+          className="login-find"
+          onClick={() => alert('추후 구현 예정입니다.')}
+        >
+          아이디 · 비밀번호 찾기
+        </button>
+
+      </form>
+
+      {/* 하단 회원가입 영역 */}
+      <section className="login-bottom">
+        <div className="login-divider">
+          <span />
+          <p>처음이신가요?</p>
+          <span />
+        </div>
+
+        <button
+          type="button"
+          className="login-signup-button"
+          onClick={onSignup}
+        >
+          회원가입
+        </button>
+      </section>
+
+    </main>
+  )
+}
+
+export default Login
