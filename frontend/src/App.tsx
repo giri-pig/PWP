@@ -17,6 +17,13 @@ import TimeVote from './screens/TimeVote'
 import Login from './login/Login'
 import Signup from './signup/Signup'
 
+//홈 및 캘린더 및 스케줄 추가
+import Home from './home/Home'
+import Calendar from './calendar/Calendar'
+import ScheduleEdit from './calendar/ScheduleEdit'
+import type { Schedule } from './calendar/scheduleStorage'
+
+
 type Route =
   | { name: 'list' }
   | { name: 'create' }
@@ -26,22 +33,19 @@ type Route =
   | { name: 'availability'; id: number }
   | { name: 'vote'; id: number }
   | { name: 'confirmed'; id: number }
+  | { name: 'schedule-edit'; date: string; schedule?: Schedule }
   | { name: 'tab'; tab: Exclude<TabKey, 'appointments'> }
-
-const TAB_LABEL: Record<Exclude<TabKey, 'appointments'>, string> = {
-  home: '홈',
-  calendar: '캘린더',
-  mypage: '마이페이지',
-}
 
 /** 초대 링크(/?code=MTLY-7K2P)로 들어오면 약속 참여 화면부터 연다 */
 function initialStack(): Route[] {
   const code = new URLSearchParams(window.location.search).get('code')
+
   if (code) {
     window.history.replaceState(null, '', window.location.pathname)
     return [{ name: 'list' }, { name: 'join', code }]
   }
-  return [{ name: 'list' }]
+
+  return [{ name: 'tab', tab: 'home' }]
 }
 
 // 추가: 로그인, 회원가입, 메인 화면 전환
@@ -193,18 +197,72 @@ function AppointmentApp() {
       )
       break
 
-    case 'tab':
-      showNav = true
-      activeTab = route.tab
-      screen = (
-        <div className="screen screen--tab">
-          <div className="placeholder">
-            <strong>{TAB_LABEL[route.tab]} 화면</strong>
-            <p>다른 팀원이 구현하는 화면이 들어올 자리예요.</p>
-          </div>
-        </div>
-      )
-      break
+     case 'schedule-edit':
+  screen = (
+    <ScheduleEdit
+      selectedDate={route.date}
+      me={me}
+      schedule={route.schedule}
+      onBack={back}
+    />
+  )
+  break
+
+      case 'tab':
+  showNav = true
+  activeTab = route.tab
+
+  if (route.tab === 'home') {
+    screen = (
+      <Home
+  me={me}
+  onCalendar={() =>
+    reset({ name: 'tab', tab: 'calendar' })
+  }
+  onAppointments={() =>
+    reset({ name: 'list' })
+  }
+  onAddSchedule={(date) =>
+    push({
+      name: 'schedule-edit',
+      date,
+    })
+  }
+  onEditSchedule={(schedule) =>
+    push({
+      name: 'schedule-edit',
+      date: schedule.startDate,
+      schedule,
+    })
+  }
+  onOpenAppointment={openAppointment}
+/>
+    )
+  } else if (route.tab === 'calendar') {
+    screen = (
+      <Calendar
+        me={me}
+        onAdd={(date) =>
+          push({ name: 'schedule-edit', date })
+        }
+        onEdit={(schedule) =>
+          push({
+            name: 'schedule-edit',
+            date: schedule.startDate,
+            schedule,
+          })
+        }
+      />
+    )
+  } else {
+    screen = (
+      <div className="placeholder-screen">
+        <h1>마이페이지</h1>
+      </div>
+    )
+  }
+
+  break
   }
 
   return (

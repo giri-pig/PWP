@@ -1,0 +1,297 @@
+
+.calendar-screen {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 28px 24px 100px;
+  background: #fcf9f4;
+  color: #302c2a;
+  font-family: 'Pretendard', sans-serif;
+  box-sizing: border-box;
+}
+
+.calendar-title {
+  margin: 0 0 30px;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+/* 캘린더 상단 */
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.calendar-header h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.calendar-arrows {
+  display: flex;
+  gap: 10px;
+}
+
+.calendar-arrows button {
+  border: none;
+  background: transparent;
+  color: #302c2a;
+  font-size: 28px;
+  cursor: pointer;
+  padding: 0 5px;
+}
+
+/* 캘린더 날짜 영역 */
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+}
+
+.calendar-weekday {
+  font-size: 12px;
+  color: #918984;
+  padding-bottom: 12px;
+}
+
+.calendar-cell {
+  height: 51px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+}
+
+.calendar-date {
+  width: 31px;
+  height: 31px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #302c2a;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.calendar-screen .sunday {
+  color: #cf8b83;
+}
+
+.calendar-screen .saturday {
+  color: #8495d7;
+}
+
+.calendar-date.selected {
+  background: #d5806c;
+  color: white;
+  font-weight: 600;
+}
+
+/* 날짜 아래 일정 색상 점 */
+.calendar-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 6px;
+}
+
+.calendar-dot {
+  display: block;
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+/* 카테고리 범례 */
+.calendar-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: #918984;
+}
+
+.calendar-legend span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.calendar-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.calendar-divider {
+  height: 1px;
+  background: #e8e2dc;
+  margin: 15px 0;
+}
+
+/* 선택한 날짜의 일정 영역 */
+.calendar-empty {
+  background: white;
+  border: 1px solid #eee8e2;
+  border-radius: 16px;
+  padding: 14px;
+}
+
+.calendar-empty h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+/* 등록된 일정이 없는 경우 */
+.calendar-empty-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 0 0;
+}
+
+.calendar-empty-content p {
+  margin: 10px 0 4px;
+  font-size: 13px;
+  color: #918984;
+}
+
+.calendar-empty-content small {
+  font-size: 11px;
+  color: #a49c96;
+}
+
+.calendar-add-button {
+  display: block;
+  flex-shrink: 0;
+  min-height: 34px;
+  margin-top: 17px;
+  padding: 7px 24px;
+  border: 1px solid #d5806c;
+  border-radius: 24px;
+  background: white;
+  color: #d5806c;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* 등록된 일정이 있는 경우 */
+.calendar-schedule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.calendar-schedule-card {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #eee8e2;
+  border-radius: 12px;
+  background: #fcf9f4;
+}
+
+/* 일정 카드 왼쪽 색상 표시 */
+.calendar-schedule-color {
+  width: 4px;
+  flex-shrink: 0;
+  border-radius: 4px;
+}
+
+/* 일정 상세 정보 */
+.calendar-schedule-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow-wrap: anywhere;
+}
+
+.calendar-schedule-info h4 {
+  margin: 0;
+  color: #302c2a;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.calendar-schedule-info p {
+  margin: 0;
+  color: #918984;
+  font-size: 12px;
+}
+
+.calendar-schedule-category {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.calendar-schedule-memo {
+  display: block;
+  margin-top: 3px;
+  color: #918984;
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+/* 일정 추가 버튼 영역 */
+.calendar-floating-area {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 5px;
+}
+
+/* 원형 일정 추가 버튼 */
+.calendar-floating-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #d5806c;
+  color: white;
+  font-size: 26px;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(213, 128, 108, 0.25);
+  transition: background 0.2s;
+}
+
+.calendar-floating-add:hover {
+  background: #c77360;
+}
+
+.calendar-add-button:hover {
+  background: #f8e5df;
+}
+
+/* 일정 카드 클릭 효과 */
+.calendar-schedule-card {
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.calendar-schedule-card:hover {
+  background-color: #fcf5ef;
+}
+
+.calendar-schedule-card:active {
+  background-color: #f5e8df;
+}

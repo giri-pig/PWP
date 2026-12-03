@@ -1,0 +1,329 @@
+
+.home-screen {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 30px 24px 100px;
+  background: #fcf9f4;
+  color: #302c2a;
+  font-family: 'Pretendard', sans-serif;
+  box-sizing: border-box;
+}
+
+/* 상단 로고 */
+.home-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+
+.home-logo {
+  margin: 0;
+  color: #d5806c;
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -1.2px;
+}
+
+.home-notification {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  border: none;
+  background: transparent;
+  color: #302c2a;
+  cursor: pointer;
+}
+
+/* 사용자 인사말 */
+.home-welcome {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 116px;
+  margin-bottom: 16px;
+}
+
+.home-welcome-text {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+}
+
+.home-welcome-text h2 {
+  margin: 0 0 10px;
+  font-size: 23px;
+  font-weight: 750;
+  letter-spacing: -0.8px;
+  overflow-wrap: anywhere;
+}
+
+.home-welcome-text p {
+  margin: 0;
+  color: #817872;
+  font-size: 14px;
+  line-height: 1.7;
+  letter-spacing: -0.3px;
+}
+
+/* 달력 캐릭터 */
+.home-calendar-character {
+  flex-shrink: 0;
+  width: 120px;
+  height: 120px;
+}
+
+/* 공통 카드 */
+.home-card {
+  margin-bottom: 16px;
+  padding: 18px;
+  border: 1px solid #ebe5df;
+  border-radius: 18px;
+  background: #fffdfb;
+  box-shadow: 0 3px 8px rgba(70, 48, 35, 0.035);
+}
+
+/* 카드 상단 */
+.home-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #302c2a;
+  text-align: left;
+  cursor: pointer;
+}
+
+.home-card-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.home-card-title svg {
+  flex-shrink: 0;
+  color: #d5806c;
+}
+
+.home-card-title h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.home-arrow {
+  font-size: 28px;
+  line-height: 1;
+  font-weight: 400;
+}
+
+/* 등록된 일정이 없는 경우 */
+.home-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 22px 0 12px;
+}
+
+.home-empty p {
+  margin: 0;
+  color: #817872;
+  font-size: 14px;
+}
+
+.home-appointment-empty {
+  padding: 18px 0 10px;
+}
+
+/* 일정 추가 버튼 */
+.home-add-button {
+  display: block;
+  margin: 8px auto 4px;
+  padding: 9px 28px;
+  border: none;
+  border-radius: 30px;
+  background: #f8e6db;
+  color: #c77959;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.home-add-button:hover {
+  background: #f3d8c9;
+}
+
+/* 오늘의 일정 목록 */
+.home-schedule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 18px 0 14px;
+}
+
+.home-schedule-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #f0e9e3;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #302c2a;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.home-schedule-item:hover {
+  background: #fcf5ef;
+}
+
+.home-schedule-color {
+  flex-shrink: 0;
+  width: 5px;
+  height: 40px;
+  border-radius: 5px;
+}
+
+.home-schedule-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.home-schedule-info h3 {
+  margin: 0 0 5px;
+  font-size: 15px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.home-schedule-info p {
+  margin: 0;
+  color: #817872;
+  font-size: 12px;
+}
+
+.home-schedule-category {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+@media (max-width: 380px) {
+  .home-screen {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .home-calendar-character {
+    width: 95px;
+    height: 95px;
+  }
+
+  .home-welcome-text h2 {
+    font-size: 20px;
+  }
+
+  .home-welcome-text p {
+    font-size: 13px;
+  }
+}
+
+/* 홈 화면 약속 목록 */
+
+.home-appointment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.home-appointment-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ebe5df;
+  border-radius: 12px;
+  background: #ffffff;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.home-appointment-date {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 52px;
+  height: 58px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: #f8e6db;
+  color: #d5806c;
+}
+
+.home-appointment-date span {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.home-appointment-date strong {
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.home-appointment-info {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.home-appointment-info strong {
+  font-size: 15px;
+  font-weight: 600;
+  color: #302c2a;
+  overflow-wrap: anywhere;
+}
+
+.home-appointment-info span {
+  font-size: 12px;
+  color: #8b817c;
+}
+
+.home-appointment-info .home-appointment-status {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.home-appointment-status.confirmed {
+  color: #77aa98;
+}
+
+.home-appointment-status.pending {
+  color: #d5806c;
+}
+
+.home-appointment-arrow {
+  font-size: 24px;
+  color: #a49c96;
+}
