@@ -1,5 +1,8 @@
 # app.py
 from flask import Flask, request, jsonify, render_template
+from routes.appointments import appointments_bp
+from routes.schedules import schedules_bp
+from db.appointments_db import init_appointment_db
 from database import (
     init_db,
     get_schedules,
@@ -10,14 +13,17 @@ from database import (
 
 app = Flask(__name__)
 init_db()
+init_appointment_db()
 
 VALID_DAYS = {"MON", "TUE", "WED", "THU", "FRI"}
 
 # 메인 화면 연결 (templates/index.html)
 @app.route("/")
 def index():
-    return render_template("index.html")
+    return {"status": "ok", "service": "pwp-backend"}
 
+app.register_blueprint(appointments_bp)
+app.register_blueprint(schedules_bp)
 
 # [C] 일정 추가: POST /api/schedules
 @app.route("/api/schedules", methods=["POST"])
