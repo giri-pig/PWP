@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import './ScheduleEdit.css'
 import {
@@ -60,8 +59,13 @@ export default function ScheduleEdit({
   )
   const [memo, setMemo] = useState(schedule?.memo ?? '')
 
+  // 저장 및 삭제 진행 상태
+  const [saving, setSaving] = useState(false)
+
   // 일정 추가 및 수정
-  const handleSave = () => {
+  const handleSave = async () => {
+    if (saving) return
+
     if (!title.trim()) {
       alert('일정 제목을 입력해 주세요.')
       return
@@ -82,39 +86,48 @@ export default function ScheduleEdit({
       return
     }
 
-    const data: Schedule = {
-      id: schedule?.id ?? crypto.randomUUID(),
-      title: title.trim(),
-      startDate,
-      endDate,
-      startTime,
-      endTime,
-      category,
-      color,
-      repeat,
-      memo: memo.trim(),
-    }
+    setSaving(true)
 
     try {
-      if (isEdit) {
-        // 기존 일정 수정
-        updateSchedule(me, data)
-      } else {
-        // 새로운 일정 추가
-        addSchedule(me, data)
+      const data: Schedule = {
+        id: schedule?.id ?? crypto.randomUUID(),
+        title: title.trim(),
+        startDate,
+        endDate,
+        startTime,
+        endTime,
+        category,
+        color,
+        repeat,
+        memo: memo.trim(),
       }
 
-      // 저장 완료 후 캘린더로 이동
+      if (isEdit) {
+        // 기존 일정 수정
+        await updateSchedule(me, data)
+      } else {
+        // 새로운 일정 추가
+        await addSchedule(me, data)
+      }
+
+      // DB 저장 완료 후 이전 화면으로 이동
       onBack()
     } catch (error) {
       console.error('일정 저장 실패:', error)
-      alert('일정을 저장하지 못했습니다.')
+
+      alert(
+        error instanceof Error
+          ? error.message
+          : '일정을 저장하지 못했습니다.'
+      )
+    } finally {
+      setSaving(false)
     }
   }
 
   // 일정 삭제
-  const handleDelete = () => {
-    if (!schedule) return
+  const handleDelete = async () => {
+    if (!schedule || saving) return
 
     const confirmed = window.confirm(
       '이 일정을 삭제하시겠습니까?'
@@ -122,21 +135,34 @@ export default function ScheduleEdit({
 
     if (!confirmed) return
 
-    try {
-      deleteSchedule(me, schedule.id)
+    setSaving(true)
 
-      // 삭제 완료 후 캘린더로 이동
+    try {
+      await deleteSchedule(me, schedule.id)
+
+      // DB 삭제 완료 후 이전 화면으로 이동
       onBack()
     } catch (error) {
       console.error('일정 삭제 실패:', error)
-      alert('일정을 삭제하지 못했습니다.')
+
+      alert(
+        error instanceof Error
+          ? error.message
+          : '일정을 삭제하지 못했습니다.'
+      )
+    } finally {
+      setSaving(false)
     }
   }
 
   return (
     <div className="schedule-edit-screen">
       <header className="schedule-edit-header">
-        <button onClick={onBack} aria-label="뒤로 가기">
+        <button
+          onClick={onBack}
+          aria-label="뒤로 가기"
+          disabled={saving}
+        >
           ‹
         </button>
 
@@ -268,6 +294,7 @@ export default function ScheduleEdit({
           <button
             className="schedule-delete"
             onClick={handleDelete}
+            disabled={saving}
           >
             삭제
           </button>
@@ -275,6 +302,7 @@ export default function ScheduleEdit({
           <button
             className="schedule-cancel"
             onClick={onBack}
+            disabled={saving}
           >
             취소
           </button>
@@ -283,8 +311,9 @@ export default function ScheduleEdit({
         <button
           className="schedule-save"
           onClick={handleSave}
+          disabled={saving}
         >
-          저장
+          {saving ? '처리 중...' : '저장'}
         </button>
       </div>
     </div>
