@@ -11,64 +11,84 @@ export type Schedule = {
   memo: string
 }
 
-// 사용자별 저장 공간 구분
-const getStorageKey = (member: string) =>
-  `meetly_schedules_${member}`
+const API_URL = '/api/personal-schedules'
+
+// 공통 API 요청 함수
+async function request<T>(
+  url: string,
+  options: RequestInit = {}
+): Promise<T> {
+  const response = await fetch(url, {
+    ...options,
+    credentials: 'same-origin',
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  })
+
+  const data = await response.json()
+
+  if (!response.ok) {
+    throw new Error(
+      data.error || '일정 처리에 실패했습니다.'
+    )
+  }
+
+  return data as T
+}
 
 // 일정 목록 불러오기
-export function getSchedules(member: string): Schedule[] {
-  const data = localStorage.getItem(getStorageKey(member))
-
-  return data ? JSON.parse(data) : []
+export async function getSchedules(
+  _member: string
+): Promise<Schedule[]> {
+  return request<Schedule[]>(API_URL)
 }
 
 // 일정 추가
-export function addSchedule(
-  member: string,
+export async function addSchedule(
+  _member: string,
   schedule: Schedule
-) {
-  const schedules = getSchedules(member)
-
-  schedules.push(schedule)
-
-  localStorage.setItem(
-    getStorageKey(member),
-    JSON.stringify(schedules)
-  )
+): Promise<Schedule> {
+  return request<Schedule>(API_URL, {
+    method: 'POST',
+    body: JSON.stringify(schedule),
+  })
 }
 
 // 특정 일정 불러오기
-export function getSchedule(member: string, id: string) {
-  return getSchedules(member).find(
-    (schedule) => schedule.id === id
+export async function getSchedule(
+  _member: string,
+  id: string
+): Promise<Schedule> {
+  return request<Schedule>(
+    `${API_URL}/${encodeURIComponent(id)}`
   )
 }
 
 // 일정 수정
-export function updateSchedule(
-  member: string,
+export async function updateSchedule(
+  _member: string,
   updatedSchedule: Schedule
-) {
-  const schedules = getSchedules(member).map((schedule) =>
-    schedule.id === updatedSchedule.id
-      ? updatedSchedule
-      : schedule
-  )
-
-  localStorage.setItem(
-    getStorageKey(member),
-    JSON.stringify(schedules)
+): Promise<Schedule> {
+  return request<Schedule>(
+    `${API_URL}/${encodeURIComponent(updatedSchedule.id)}`,
+    {
+      method: 'PUT',
+      body: JSON.stringify(updatedSchedule),
+    }
   )
 }
 
 // 일정 삭제
-export function deleteSchedule(member: string, id: string) {
-  const schedules = getSchedules(member).filter(
-    (schedule) => schedule.id !== id
-  )
-
-  localStorage.setItem(
-    getStorageKey(member),
-    JSON.stringify(schedules)
+export async function deleteSchedule(
+  _member: string,
+  id: string
+): Promise<void> {
+  await request<{ message: string }>(
+    `${API_URL}/${encodeURIComponent(id)}`,
+    {
+      method: 'DELETE',
+    }
   )
 }

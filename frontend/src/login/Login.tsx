@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import './Login.css'
+import { setCurrentUser } from '../session'
 
 interface LoginProps {
   onSignup: () => void
@@ -11,18 +12,44 @@ function Login({ onSignup, onLogin }: LoginProps) {
   const [userId, setUserId] = useState('')
   const [password, setPassword] = useState('')
 
-  // 로그인 버튼
-  const handleLogin = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
+const handleLogin = async (e: FormEvent<HTMLFormElement>) => {
+  e.preventDefault()
 
-    if (!userId.trim() || !password) {
-      alert('아이디와 비밀번호를 입력해 주세요.')
+  if (!userId.trim() || !password) {
+    alert('아이디와 비밀번호를 입력해 주세요.')
+    return
+  }
+
+  try {
+    const response = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      credentials: 'same-origin',
+      body: JSON.stringify({
+        username: userId.trim(),
+        password: password,
+      }),
+    })
+
+    const data = await response.json()
+
+    if (!response.ok) {
+      alert(data.error || '로그인에 실패했습니다.')
       return
     }
 
-    // 추후 백엔드 API 연결
+    // 로그인한 사용자 정보 저장
+    setCurrentUser(data.user)
+
+    // 메인 화면으로 이동
     onLogin()
+
+  } catch {
+    alert('서버에 연결할 수 없습니다.')
   }
+}
 
   return (
     <main className="login-page">

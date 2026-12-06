@@ -1,4 +1,9 @@
 # app.py
+from routes.personal_schedules import personal_schedules_bp
+from db.personal_schedules_db import init_personal_schedules_db
+import os
+from routes.auth import auth_bp
+from db.users_db import init_users_db
 from flask import Flask, request, jsonify, render_template
 from routes.appointments import appointments_bp
 from routes.schedules import schedules_bp
@@ -12,8 +17,17 @@ from database import (
 )
 
 app = Flask(__name__)
+
+# 로그인 세션 설정
+app.config["SECRET_KEY"] = os.environ["MEETLY_SECRET_KEY"]
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+
+# DB 초기화
 init_db()
 init_appointment_db()
+init_users_db()
+init_personal_schedules_db()
 
 VALID_DAYS = {"MON", "TUE", "WED", "THU", "FRI"}
 
@@ -24,6 +38,8 @@ def index():
 
 app.register_blueprint(appointments_bp)
 app.register_blueprint(schedules_bp)
+app.register_blueprint(auth_bp)
+app.register_blueprint(personal_schedules_bp)
 
 # [C] 일정 추가: POST /api/schedules
 @app.route("/api/schedules", methods=["POST"])

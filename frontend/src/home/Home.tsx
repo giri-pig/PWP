@@ -1,4 +1,3 @@
-
 import './Home.css'
 import { getSchedules, type Schedule } from '../calendar/scheduleStorage'
 import { useEffect, useState } from 'react'
@@ -28,8 +27,50 @@ export default function Home({
     today.getMonth() + 1
   ).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
 
-  // 오늘의 개인 일정 불러오기
-  const todaySchedules = getSchedules(me)
+  // 개인 일정 상태 관리
+  const [schedules, setSchedules] = useState<Schedule[]>([])
+  const [scheduleLoading, setScheduleLoading] = useState(true)
+  const [scheduleError, setScheduleError] = useState('')
+
+  // DB에서 개인 일정 불러오기
+  useEffect(() => {
+    let alive = true
+
+    const loadSchedules = async () => {
+      setScheduleLoading(true)
+      setScheduleError('')
+      setSchedules([])
+
+      try {
+        const data = await getSchedules(me)
+
+        if (alive) {
+          setSchedules(data)
+        }
+      } catch (error) {
+        if (alive) {
+          setScheduleError(
+            error instanceof Error
+              ? error.message
+              : '일정을 불러오지 못했습니다.'
+          )
+        }
+      } finally {
+        if (alive) {
+          setScheduleLoading(false)
+        }
+      }
+    }
+
+    loadSchedules()
+
+    return () => {
+      alive = false
+    }
+  }, [me])
+
+  // 오늘의 개인 일정
+  const todaySchedules = schedules
     .filter(
       (schedule) =>
         schedule.startDate <= todayString &&
@@ -37,10 +78,12 @@ export default function Home({
     )
     .sort((a, b) => a.startTime.localeCompare(b.startTime))
 
+  // 그룹 약속 상태 관리
   const [appointments, setAppointments] = useState<Appointment[]>([])
   const [appointmentLoading, setAppointmentLoading] = useState(true)
   const [appointmentError, setAppointmentError] = useState('')
 
+  // 그룹 약속 불러오기
   useEffect(() => {
     let alive = true
 
@@ -125,7 +168,9 @@ export default function Home({
           <h2>반가워요, {me}님! 👋</h2>
 
           <p>
-            {todaySchedules.length === 0 ? (
+            {!scheduleLoading &&
+            !scheduleError &&
+            todaySchedules.length === 0 ? (
               <>
                 지금, 첫 일정을 등록하고
                 <br />
@@ -249,7 +294,15 @@ export default function Home({
           <span className="home-arrow">›</span>
         </button>
 
-        {todaySchedules.length === 0 ? (
+        {scheduleLoading ? (
+          <div className="home-empty">
+            <p>일정을 불러오는 중이에요.</p>
+          </div>
+        ) : scheduleError ? (
+          <div className="home-empty">
+            <p>{scheduleError}</p>
+          </div>
+        ) : todaySchedules.length === 0 ? (
           <div className="home-empty">
             <svg
               className="home-empty-calendar"
@@ -282,6 +335,7 @@ export default function Home({
 
                 <div className="home-schedule-info">
                   <h3>{schedule.title}</h3>
+
                   <p>
                     {schedule.startTime} - {schedule.endTime}
                   </p>
@@ -301,6 +355,7 @@ export default function Home({
         <button
           className="home-add-button"
           onClick={() => onAddSchedule(todayString)}
+          disabled={scheduleLoading || !!scheduleError}
         >
           ＋ 일정 추가하기
         </button>
@@ -354,17 +409,17 @@ export default function Home({
             >
               <circle cx="17" cy="18" r="9" fill="#EBCDBB" />
               <circle cx="63" cy="18" r="9" fill="#EBCDBB" />
-  
+
               <path
                 d="M2 51V44a15 15 0 0 1 30 0v7Z"
                 fill="#EBCDBB"
               />
-  
+
               <path
                 d="M48 51V44a15 15 0 0 1 30 0v7Z"
                 fill="#EBCDBB"
               />
-  
+
               <circle
                 cx="40"
                 cy="13"
@@ -373,7 +428,7 @@ export default function Home({
                 stroke="#E6BDA6"
                 strokeWidth="2"
               />
-  
+
               <path
                 d="M20 53V44a20 20 0 0 1 40 0v9Z"
                 fill="#F8E5D9"
@@ -381,7 +436,7 @@ export default function Home({
                 strokeWidth="2"
               />
             </svg>
-  
+
             <p>예정된 약속이 없어요.</p>
           </div>
         ) : (
@@ -396,15 +451,21 @@ export default function Home({
                 <div className="home-appointment-date">
                   {a.status === 'CONFIRMED' && a.confirmed_date ? (
                     <>
-                      <span>{Number(a.confirmed_date.slice(5, 7))}월</span>
-                      <strong>{a.confirmed_date.slice(8, 10)}</strong>
+                      <span>
+                        {Number(a.confirmed_date.slice(5, 7))}월
+                      </span>
+                      <strong>
+                        {a.confirmed_date.slice(8, 10)}
+                      </strong>
                     </>
                   ) : (
                     <span>미정</span>
                   )}
                 </div>
+
                 <div className="home-appointment-info">
                   <strong>{a.title}</strong>
+
                   {a.status === 'CONFIRMED' &&
                   a.confirmed_date &&
                   a.confirmed_start !== null &&
@@ -416,10 +477,20 @@ export default function Home({
                   ) : (
                     <span>아직 시간이 확정되지 않았어요.</span>
                   )}
-                  <span className={`home-appointment-status ${a.status === 'CONFIRMED' ? 'confirmed' : 'pending'}`}>
-                    {a.status === 'CONFIRMED' ? '약속 확정' : '일정 조율 중'}
+
+                  <span
+                    className={`home-appointment-status ${
+                      a.status === 'CONFIRMED'
+                        ? 'confirmed'
+                        : 'pending'
+                    }`}
+                  >
+                    {a.status === 'CONFIRMED'
+                      ? '약속 확정'
+                      : '일정 조율 중'}
                   </span>
                 </div>
+
                 <span className="home-appointment-arrow">›</span>
               </button>
             ))}

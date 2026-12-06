@@ -1,13 +1,36 @@
-// 현재 사용자 이름.
-// 로그인/회원가입 화면이 완성되기 전까지는 localStorage 의 'meetly_user' 값을 쓰고, 없으면 '민서'로 간다.
-// 로그인이 붙으면 이 함수 한 곳만 로그인한 사용자의 이름을 돌려주도록 바꾸면 된다.
 const KEY = 'meetly_user'
-const DEFAULT_USER = '민서'
+const PROFILE_KEY = 'meetly_user_profile'
 
+export interface User {
+  id: number
+  username: string
+  nickname: string
+  profile_color: string
+}
+
+// 로그인 사용자 정보 저장
+export function setCurrentUser(user: User) {
+  localStorage.setItem(KEY, user.nickname)
+  localStorage.setItem(PROFILE_KEY, JSON.stringify(user))
+}
+
+// 현재 사용자 닉네임 조회
 export function getCurrentUser(): string {
+  return localStorage.getItem(KEY) || ''
+}
+
+// 현재 사용자 상세 정보 조회
+export function getCurrentUserProfile(): User | null {
   try {
-    return localStorage.getItem(KEY) || DEFAULT_USER
+    const data = localStorage.getItem(PROFILE_KEY)
+    return data ? JSON.parse(data) : null
   } catch {
-    return DEFAULT_USER
+    return null
   }
+}
+
+// 로그아웃 시 사용자 정보 삭제
+export function clearCurrentUser() {
+  localStorage.removeItem(KEY)
+  localStorage.removeItem(PROFILE_KEY)
 }

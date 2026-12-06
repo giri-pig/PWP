@@ -1,5 +1,5 @@
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import './Calendar.css'
 import { getSchedules, type Schedule } from './scheduleStorage'
 
@@ -18,8 +18,47 @@ export default function Calendar({ me, onAdd, onEdit }: Props) {
   const [month, setMonth] = useState(today.getMonth())
   const [selectedDate, setSelectedDate] = useState(today)
 
-  // 저장된 일정 불러오기
-  const schedules = getSchedules(me)
+  // 저장된 일정 관리
+const [schedules, setSchedules] = useState<Schedule[]>([])
+const [loading, setLoading] = useState(true)
+const [error, setError] = useState('')
+
+// DB에서 개인 일정 불러오기
+useEffect(() => {
+  let active = true
+
+  const loadSchedules = async () => {
+    setLoading(true)
+    setError('')
+    setSchedules([])
+
+    try {
+      const data = await getSchedules(me)
+
+      if (active) {
+        setSchedules(data)
+      }
+    } catch (err) {
+      if (active) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : '일정을 불러오지 못했습니다.'
+        )
+      }
+    } finally {
+      if (active) {
+        setLoading(false)
+      }
+    }
+  }
+
+  loadSchedules()
+
+  return () => {
+    active = false
+  }
+}, [me])
 
   const firstDay = new Date(year, month, 1).getDay()
   const lastDate = new Date(year, month + 1, 0).getDate()
@@ -158,9 +197,17 @@ export default function Calendar({ me, onAdd, onEdit }: Props) {
           ({DAYS[selectedDate.getDay()]})
         </h3>
 
-        {selectedSchedules.length === 0 ? (
-          // 등록된 일정이 없는 경우
-          <div className="calendar-empty-content">
+       {loading ? (
+  <div className="calendar-empty-content">
+    <p>일정을 불러오는 중이에요.</p>
+  </div>
+) : error ? (
+  <div className="calendar-empty-content">
+    <p>{error}</p>
+  </div>
+) : selectedSchedules.length === 0 ? (
+  // 등록된 일정이 없는 경우
+  <div className="calendar-empty-content">
             <svg
               width="48"
               height="48"

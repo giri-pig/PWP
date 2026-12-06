@@ -31,51 +31,94 @@ function Signup({ onBack }: SignupProps) {
   const [nickname, setNickname] = useState('')
   const [selectedColor, setSelectedColor] = useState(profileColors[0])
 
-  // 아이디 중복확인
-  const handleCheckId = () => {
-    const idRegex = /^[a-zA-Z0-9]{4,12}$/
+// 아이디 중복확인
+const handleCheckId = async () => {
+  const idRegex = /^[a-zA-Z0-9]{4,12}$/
 
-    if (!idRegex.test(userId)) {
-      alert('아이디는 영문, 숫자 4~12자로 입력해 주세요.')
-      return
-    }
-
-    // 추후 중복확인 API 연결
-    alert('아이디 형식이 올바릅니다. 중복확인은 추후 연결됩니다.')
+  if (!idRegex.test(userId)) {
+    alert('아이디는 영문, 숫자 4~12자로 입력해 주세요.')
+    return
   }
 
-  // 회원가입
-  const handleSignup = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
+  try {
+    const response = await fetch(
+      `/api/auth/check-id?username=${encodeURIComponent(userId)}`
+    )
 
-    const idRegex = /^[a-zA-Z0-9]{4,12}$/
+    const data = await response.json()
 
-    if (!idRegex.test(userId)) {
-      alert('아이디는 영문, 숫자 4~12자로 입력해 주세요.')
+    if (!response.ok) {
+      alert(data.error || '중복확인에 실패했습니다.')
       return
     }
 
-    if (password.length < 8) {
-      alert('비밀번호는 8자 이상 입력해 주세요.')
-      return
+    if (data.available) {
+      alert('사용 가능한 아이디입니다.')
+    } else {
+      alert('이미 사용 중인 아이디입니다.')
     }
-
-    if (password !== confirmPassword) {
-      alert('비밀번호가 일치하지 않습니다.')
-      return
-    }
-
-    if (
-      nickname.trim().length < 2 ||
-      nickname.trim().length > 8
-    ) {
-      alert('닉네임은 2~8자로 입력해 주세요.')
-      return
-    }
-
-    // 추후 회원가입 API 연결
-    alert('입력값 확인이 완료되었습니다. 회원가입 API는 추후 연결됩니다.')
+  } catch {
+    alert('서버에 연결할 수 없습니다.')
   }
+}
+
+// 회원가입
+const handleSignup = async (e: FormEvent<HTMLFormElement>) => {
+  e.preventDefault()
+
+  const idRegex = /^[a-zA-Z0-9]{4,12}$/
+
+  if (!idRegex.test(userId)) {
+    alert('아이디는 영문, 숫자 4~12자로 입력해 주세요.')
+    return
+  }
+
+  if (password.length < 8 || password.length > 128) {
+    alert('비밀번호는 8~128자로 입력해 주세요.')
+    return
+  }
+
+  if (password !== confirmPassword) {
+    alert('비밀번호가 일치하지 않습니다.')
+    return
+  }
+
+  if (
+    nickname.trim().length < 2 ||
+    nickname.trim().length > 8
+  ) {
+    alert('닉네임은 2~8자로 입력해 주세요.')
+    return
+  }
+
+  try {
+    const response = await fetch('/api/auth/signup', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        username: userId,
+        password: password,
+        nickname: nickname.trim(),
+        profile_color: selectedColor,
+      }),
+    })
+
+    const data = await response.json()
+
+    if (!response.ok) {
+      alert(data.error || '회원가입에 실패했습니다.')
+      return
+    }
+
+    alert('회원가입이 완료되었습니다.')
+    onBack()
+
+  } catch {
+    alert('서버에 연결할 수 없습니다.')
+  }
+}
 
   return (
     <main className="signup-page">
