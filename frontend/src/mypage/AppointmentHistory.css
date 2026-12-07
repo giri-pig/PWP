@@ -1,0 +1,128 @@
+
+.history-screen {
+  flex: 1;
+  min-height: 100dvh;
+  padding: 49px 24px 36px;
+  background: #fcf9f4;
+  color: #302c2a;
+  box-sizing: border-box;
+}
+
+/* ===== 상단 헤더 ===== */
+
+.history-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.history-back {
+  width: 36px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #302c2a;
+  cursor: pointer;
+}
+
+.history-header h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+/* ===== 전체 약속 개수 ===== */
+
+.history-count {
+  margin: 0 0 18px;
+  font-size: 13px;
+  color: #918985;
+}
+
+/* ===== 약속 기록이 없는 경우 ===== */
+
+.history-empty {
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.history-empty p {
+  margin: 16px 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #746b65;
+}
+
+.history-empty small {
+  font-size: 13px;
+  color: #a49b95;
+}
+
+/* ===== 약속 기록 목록 ===== */
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ===== 약속 기록 카드 ===== */
+
+.history-card {
+  padding: 18px;
+  background: #ffffff;
+  border: 1px solid #e9e2db;
+  border-radius: 14px;
+}
+
+.history-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.history-card-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* ===== 약속 종료 표시 ===== */
+
+.history-completed {
+  flex-shrink: 0;
+  padding: 5px 10px;
+  background: #f0ece8;
+  color: #918985;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+/* ===== 약속 날짜 및 시간 ===== */
+
+.history-card p {
+  margin: 5px 0;
+  font-size: 14px;
+  color: #746b65;
+}
+
+/* ===== 참여 인원 ===== */
+
+.history-card small {
+  display: block;
+  margin-top: 10px;
+  font-size: 12px;
+  color: #918985;
+}
