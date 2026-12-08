@@ -1,7 +1,8 @@
 import sqlite3
 from datetime import datetime
+import os
+DB_NAME = os.environ.get("DB_PATH", "scheduler.db")
 
-DB_NAME = "scheduler.db"
 DAY_CODES = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
 
 

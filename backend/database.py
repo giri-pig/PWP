@@ -1,7 +1,7 @@
 # database.py
 import sqlite3
-
-DB_NAME = "scheduler.db"
+import os
+DB_NAME = os.environ.get("DB_PATH", "scheduler.db")
 
 def get_connection():
     conn = sqlite3.connect(DB_NAME)
