@@ -16,7 +16,11 @@ from database import (
     delete_schedule,
 )
 
-app = Flask(__name__)
+app = Flask(
+    __name__,
+    static_folder="../frontend/dist",
+    static_url_path="",
+)
 
 # 로그인 세션 설정
 app.config["SECRET_KEY"] = os.environ["MEETLY_SECRET_KEY"]
@@ -32,14 +36,22 @@ init_personal_schedules_db()
 VALID_DAYS = {"MON", "TUE", "WED", "THU", "FRI"}
 
 # 메인 화면 연결 (templates/index.html)
-@app.route("/")
-def index():
-    return {"status": "ok", "service": "pwp-backend"}
+# @app.route("/")
+# def index():
+#     return {"status": "ok", "service": "pwp-backend"}
 
 app.register_blueprint(appointments_bp)
 app.register_blueprint(schedules_bp)
 app.register_blueprint(auth_bp)
 app.register_blueprint(personal_schedules_bp)
+
+@app.route("/", defaults={"path": ""})
+@app.route("/<path:path>")
+def serve_frontend(path):
+    full = os.path.join(app.static_folder, path)
+    if path and os.path.isfile(full):
+        return app.send_static_file(path)
+    return app.send_static_file("index.html")
 
 # [C] 일정 추가: POST /api/schedules
 @app.route("/api/schedules", methods=["POST"])
