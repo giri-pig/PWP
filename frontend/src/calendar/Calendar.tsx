@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react'
 import './Calendar.css'
 import { getSchedules, type Schedule } from './scheduleStorage'
+import { listAppointments } from '../api'
 
 const DAYS = ['일', '월', '화', '수', '목', '금', '토']
 
@@ -33,11 +34,35 @@ useEffect(() => {
     setSchedules([])
 
     try {
-      const data = await getSchedules(me)
+      const [data, appointments] = await Promise.all([
+  getSchedules(me),
+  listAppointments(me),
+])
 
-      if (active) {
-        setSchedules(data)
-      }
+const confirmedSchedules: Schedule[] = appointments
+  .filter(
+    (appt) =>
+      appt.status === 'CONFIRMED' &&
+      appt.confirmed_date !== null &&
+      appt.confirmed_start !== null &&
+      appt.confirmed_end !== null
+  )
+  .map((appt) => ({
+    id: `appointment-${appt.id}`,
+    title: appt.title,
+    startDate: appt.confirmed_date!,
+    endDate: appt.confirmed_date!,
+    startTime: `${String(appt.confirmed_start).padStart(2, '0')}:00`,
+    endTime: `${String(appt.confirmed_end).padStart(2, '0')}:00`,
+    category: '약속',
+    color: '#D5806C',
+    repeat: '',
+    memo: appt.memo,
+  }))
+
+if (active) {
+  setSchedules([...data, ...confirmedSchedules])
+}
     } catch (err) {
       if (active) {
         setError(
@@ -248,10 +273,24 @@ useEffect(() => {
               <div
   key={schedule.id}
   className="calendar-schedule-card"
-  onClick={() => onEdit(schedule)}
-  role="button"
-  tabIndex={0}
+  onClick={() => {
+    if (!schedule.id.startsWith('appointment-')) {
+      onEdit(schedule)
+    }
+  }}
+  role={
+    schedule.id.startsWith('appointment-')
+      ? undefined
+      : 'button'
+  }
+  tabIndex={
+    schedule.id.startsWith('appointment-')
+      ? undefined
+      : 0
+  }
   onKeyDown={(e) => {
+    if (schedule.id.startsWith('appointment-')) return
+
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault()
       onEdit(schedule)
