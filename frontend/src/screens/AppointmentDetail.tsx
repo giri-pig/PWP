@@ -105,7 +105,7 @@ export default function AppointmentDetail({
             <strong className="code-card__code code-card__code--sm">{appt.invite_code}</strong>
           </div>
           <button type="button" className="btn btn--white" onClick={copyLink}>
-            링크 복사
+            코드 복사
           </button>
         </div>
       ) : (
